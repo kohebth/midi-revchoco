@@ -1,0 +1,21 @@
+# Build & staging artifacts
+build/
+work/
+third_party/
+*.ufw
+*.fwsc
+*.elf
+*.bin
+*.o
+*.d
+*.lst
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / Editors
+.DS_Store
+.vscode/
+.idea/
