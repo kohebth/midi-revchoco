@@ -1,0 +1,7 @@
+# Allow non-root access to SINCO FootCtrl runtime (4353:4b4d) and Jieli USB HID OTA (4d4a:4155).
+# Install with:
+#   sudo cp 99-sinco-jieli-ota.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="4353", ATTRS{idProduct}=="4b4d", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="4d4a", ATTRS{idProduct}=="4155", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="4d4a", ATTRS{idProduct}=="4155", MODE="0666", TAG+="uaccess"
