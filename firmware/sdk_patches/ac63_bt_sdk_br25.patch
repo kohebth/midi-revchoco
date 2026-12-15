@@ -1,0 +1,316 @@
+diff --git a/apps/common/device/usb/device/descriptor.c b/apps/common/device/usb/device/descriptor.c
+index 1df4c20..c858b60 100644
+--- a/apps/common/device/usb/device/descriptor.c
++++ b/apps/common/device/usb/device/descriptor.c
+@@ -36,8 +36,8 @@ static const u8 sDeviceDescriptor[] = { //<Device Descriptor
+     0x00,       // bDeviceSubClass: none
+     0x00,       // bDeviceProtocol: none
+     EP0_SETUP_LEN,//EP0_LEN,      // bMaxPacketSize0: 8/64 bytes
+-    'J', 'L',     // idVendor: 0x4a4c - JL
+-    'U', 'A',     // idProduct: chip id
++    'J', 'M',     // idVendor: 0x4d4a - Jieli HID OTA
++    'U', 'A',     // idProduct: 0x4155
+     0x00, 0x01,     // bcdDevice: version 1.0
+     0x01,       // iManufacturer: Index to string descriptor that contains the string <Your Name> in Unicode
+     0x02,       // iProduct: Index to string descriptor that contains the string <Your Product Name> in Unicode
+diff --git a/apps/common/device/usb/device/usb_device.c b/apps/common/device/usb/device/usb_device.c
+index c053fc1..e325107 100644
+--- a/apps/common/device/usb/device/usb_device.c
++++ b/apps/common/device/usb/device/usb_device.c
+@@ -134,9 +134,13 @@ int usb_device_mode(const usb_dev usb_id, const u32 class)
+ 
+ #if TCFG_USB_CUSTOM_HID_ENABLE
+     if ((class & CUSTOM_HID_CLASS) == CUSTOM_HID_CLASS) {
+-        log_info("add desc std custom_hid");
++        extern u32 chocolate_usb_midi_register(usb_dev usb_id);
++        extern u32 chocolate_usb_midi_desc_config(const usb_dev usb_id, u8 *ptr, u32 *cur_itf_num);
++        log_info("add desc std custom_hid + usb_midi");
+         custom_hid_register(usb_id);
+         usb_add_desc_config(usb_id, class_index++, custom_hid_desc_config);
++        chocolate_usb_midi_register(usb_id);
++        usb_add_desc_config(usb_id, class_index++, chocolate_usb_midi_desc_config);
+     }
+ #endif
+ 
+diff --git a/apps/common/device/usb/usb_config.c b/apps/common/device/usb/usb_config.c
+index dc33e08..116242f 100644
+--- a/apps/common/device/usb/usb_config.c
++++ b/apps/common/device/usb/usb_config.c
+@@ -47,7 +47,7 @@ static u8 ep0_dma_buffer[EP0_SETUP_LEN]     __attribute__((aligned(4))) SEC(.usb
+ #endif
+ 
+ #if TCFG_USB_CUSTOM_HID_ENABLE
+-#define     CUSTOM_HID_DMA_SIZE    64 * 2
++#define     CUSTOM_HID_DMA_SIZE    (64 * 2 + 64 * 2 + 32)
+ #else
+ #define     CUSTOM_HID_DMA_SIZE    0
+ #endif
+diff --git a/apps/spp_and_le/board/br25/board_ac636n_demo_cfg.h b/apps/spp_and_le/board/br25/board_ac636n_demo_cfg.h
+index 46b396b..6879c99 100644
+--- a/apps/spp_and_le/board/br25/board_ac636n_demo_cfg.h
++++ b/apps/spp_and_le/board/br25/board_ac636n_demo_cfg.h
+@@ -21,7 +21,7 @@
+ //*********************************************************************************//
+ //                                 UART配置                                        //
+ //*********************************************************************************//
+-#define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
++#define TCFG_UART0_ENABLE					DISABLE_THIS_MOUDLE                    //串口打印模块使能
+ #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
+ #define TCFG_UART0_TX_PORT  				IO_PORTC_04                            //串口发送脚配置
+ #define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
+@@ -116,7 +116,7 @@
+ //*********************************************************************************//
+ //                                 adkey 配置                                      //
+ //*********************************************************************************//
+-#define TCFG_ADKEY_ENABLE                   ENABLE_THIS_MOUDLE //DISABLE_THIS_MOUDLE //是否使能AD按键
++#define TCFG_ADKEY_ENABLE                   DISABLE_THIS_MOUDLE //是否使能AD按键
+ #define TCFG_ADKEY_PORT                     IO_PORTB_01         //AD按键端口(需要注意选择的IO口是否支持AD功能)
+ /*AD通道选择，需要和AD按键的端口相对应:
+     AD_CH_PA1    AD_CH_PA3    AD_CH_PA4    AD_CH_PA5
+@@ -342,7 +342,9 @@ DAC硬件上的连接方式,可选的配置：
+ //*********************************************************************************//
+ //                                 USB 配置                                        //
+ //*********************************************************************************//
+-#define TCFG_PC_ENABLE						DISABLE_THIS_MOUDLE//PC模块使能
++#define TCFG_PC_ENABLE						ENABLE_THIS_MOUDLE//PC模块使能
++#define USB_MEM_NO_USE_OVERLAY_EN			1
++#define TCFG_USB_CUSTOM_HID_ENABLE			1
+ #define TCFG_UDISK_ENABLE					DISABLE_THIS_MOUDLE//U盘模块使能
+ #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
+ 
+@@ -350,7 +352,7 @@ DAC硬件上的连接方式,可选的配置：
+ 
+ ///USB 配置重定义
+ #undef USB_DEVICE_CLASS_CONFIG
+-#define     USB_DEVICE_CLASS_CONFIG (SPEAKER_CLASS|MIC_CLASS|HID_CLASS)
++#define     USB_DEVICE_CLASS_CONFIG (CUSTOM_HID_CLASS)
+ #define TCFG_APP_PC_EN                     TCFG_PC_ENABLE
+ 
+ //*********************************************************************************//
+@@ -384,7 +386,7 @@ DAC硬件上的连接方式,可选的配置：
+ #define TCFG_LOWPOWER_POWER_SEL				PWR_LDO15                    //电源模式设置，可选DCDC和LDO
+ #define TCFG_DCDC_PORT_SEL				    NO_CONFIG_PORT               //DCDC控制脚设置，只有在选择DCDC的时候起作用
+ #define TCFG_LOWPOWER_BTOSC_DISABLE			0                            //低功耗模式下BTOSC是否保持
+-#define TCFG_LOWPOWER_LOWPOWER_SEL			SLEEP_EN                     //SNIFF状态下芯片是否进入powerdown
++#define TCFG_LOWPOWER_LOWPOWER_SEL			0                            //SNIFF状态下芯片是否进入powerdown
+ /*强VDDIO等级配置,可选：
+     VDDIOM_VOL_20V    VDDIOM_VOL_22V    VDDIOM_VOL_24V    VDDIOM_VOL_26V
+     VDDIOM_VOL_30V    VDDIOM_VOL_30V    VDDIOM_VOL_32V    VDDIOM_VOL_36V*/
+@@ -427,7 +429,7 @@ DAC硬件上的连接方式,可选的配置：
+ //*********************************************************************************//
+ #define TCFG_USER_TWS_ENABLE                      0   //tws功能使能
+ #define TCFG_USER_BLE_ENABLE                      1   //BLE功能使能
+-#define TCFG_USER_EDR_ENABLE                      1   //EDR功能使能
++#define TCFG_USER_EDR_ENABLE                      0   //EDR功能使能
+ 
+ 
+ #if TCFG_USER_EDR_ENABLE
+diff --git a/apps/spp_and_le/board/br25/board_ac636n_demo_global_build_cfg.h b/apps/spp_and_le/board/br25/board_ac636n_demo_global_build_cfg.h
+index 5df00ff..6dda44c 100644
+--- a/apps/spp_and_le/board/br25/board_ac636n_demo_global_build_cfg.h
++++ b/apps/spp_and_le/board/br25/board_ac636n_demo_global_build_cfg.h
+@@ -9,7 +9,7 @@
+ /* Following Macros Affect Periods Of Both Code Compiling And Post-build */
+ 
+ #define CONFIG_DOUBLE_BANK_ENABLE               0       //单双备份选择(若打开了改宏,FLASH结构变为双备份结构，适用于接入第三方协议的OTA， PS: JL-OTA同样支持双备份升级, 需要根据实际FLASH大小同时配置CONFIG_FLASH_SIZE)
+-#define CONFIG_APP_OTA_ENABLE                   0       //是否支持RCSP升级(JL-OTA)
++#define CONFIG_APP_OTA_ENABLE                   1       //是否支持RCSP升级(JL-OTA)
+ 
+ #define CONFIG_UPDATE_JUMP_TO_MASK              0   	//配置升级到loader的方式0为直接reset,1为跳转(适用于芯片电源由IO口KEEP住的方案,需要注意检查跳转前是否将使用DMA的硬件模块全部关闭)
+ 
+@@ -25,7 +25,7 @@
+ #define FLASH_SIZE_2M							0x200000
+ #define FLASH_SIZE_4M							0x400000
+ 
+-#define CONFIG_FLASH_SIZE                       FLASH_SIZE_1M    //配置FLASH大小
++#define CONFIG_FLASH_SIZE                       FLASH_SIZE_256K    //配置FLASH大小
+ 
+ 
+ /* Above Macros Affect Periods Of Both Code Compiling And Post-build */
+@@ -45,7 +45,7 @@
+ //DON'T MODIFY THIS CONFIG EXCEPT SDK PUBLISHER
+ #define CONFIG_CHIP_NAME                        AC636N              //除了SDK发布者,请不要修改
+ //it can be modified before first programming,but keep the same as the original version
+-#define CONFIG_PID                              AC636N              //烧写或强制升级之前可以修改,之后升级要保持一致
++#define CONFIG_PID                              AC636N_TRANS        //烧写或强制升级之前可以修改,之后升级要保持一致
+ //it can be modified before first programming,but keep the same as the original version
+ #define CONFIG_VID                              0.01				//烧写或强制升级之前可以修改,之后升级要保持一致
+ 
+diff --git a/apps/spp_and_le/examples/trans_data/app_spp_and_le.c b/apps/spp_and_le/examples/trans_data/app_spp_and_le.c
+index cff8b06..76fbce7 100644
+--- a/apps/spp_and_le/examples/trans_data/app_spp_and_le.c
++++ b/apps/spp_and_le/examples/trans_data/app_spp_and_le.c
+@@ -180,7 +180,12 @@ static void spple_app_start()
+     set_key_wakeup_send_flag(1);
+ #endif
+ 
+-#if TCFG_USB_SLAVE_CDC_ENABLE
++#if TCFG_USB_CUSTOM_HID_ENABLE
++    extern void chocolate_usb_ota_init(void);
++    extern void chocolate_hw_init(void);
++    chocolate_usb_ota_init();
++    chocolate_hw_init();
++#elif TCFG_USB_SLAVE_CDC_ENABLE
+     extern void usb_start();
+     usb_start();
+ #endif
+diff --git a/apps/spp_and_le/examples/trans_data/ble_trans.c b/apps/spp_and_le/examples/trans_data/ble_trans.c
+index 8297e3d..ff639b6 100644
+--- a/apps/spp_and_le/examples/trans_data/ble_trans.c
++++ b/apps/spp_and_le/examples/trans_data/ble_trans.c
+@@ -313,6 +313,7 @@ static void trans_resume_all_ccc_enable(u16 conn_handle, u8 update_request)
+     ble_gatt_server_characteristic_ccc_set(conn_handle, ATT_CHARACTERISTIC_ae04_01_CLIENT_CONFIGURATION_HANDLE, ATT_OP_NOTIFY);
+     ble_gatt_server_characteristic_ccc_set(conn_handle, ATT_CHARACTERISTIC_ae05_01_CLIENT_CONFIGURATION_HANDLE, ATT_OP_INDICATE);
+     ble_gatt_server_characteristic_ccc_set(conn_handle, ATT_CHARACTERISTIC_ae3c_01_CLIENT_CONFIGURATION_HANDLE, ATT_OP_NOTIFY);
++    ble_gatt_server_characteristic_ccc_set(conn_handle, ATT_CHARACTERISTIC_BLE_MIDI_CLIENT_CONFIGURATION_HANDLE, ATT_OP_NOTIFY);
+ 
+     if (update_request) {
+         trans_send_connetion_updata_deal(conn_handle);
+@@ -373,6 +374,7 @@ static int trans_event_packet_handler(int event, u8 *packet, u16 size, u8 *ext_p
+ 
+     case GATT_COMM_EVENT_CONNECTION_COMPLETE:
+         trans_con_handle = little_endian_read_16(packet, 0);
++        { extern void chocolate_led_set_connected(u8 connected); chocolate_led_set_connected(1); }
+         trans_connection_update_enable = 1;
+ 
+         log_info("connection_handle:%04x\n", little_endian_read_16(packet, 0));
+@@ -411,6 +413,7 @@ static int trans_event_packet_handler(int event, u8 *packet, u16 size, u8 *ext_p
+             trans_client_search_remote_stop(trans_con_handle);
+ #endif
+             trans_con_handle = 0;
++            { extern void chocolate_led_set_connected(u8 connected); chocolate_led_set_connected(0); }
+         }
+         break;
+ 
+@@ -517,6 +520,7 @@ static uint16_t trans_att_read_callback(hci_con_handle_t connection_handle, uint
+     case ATT_CHARACTERISTIC_ae05_01_CLIENT_CONFIGURATION_HANDLE:
+     case ATT_CHARACTERISTIC_ae3c_01_CLIENT_CONFIGURATION_HANDLE:
+     case ATT_CHARACTERISTIC_2a05_01_CLIENT_CONFIGURATION_HANDLE:
++    case ATT_CHARACTERISTIC_BLE_MIDI_CLIENT_CONFIGURATION_HANDLE:
+         if (buffer) {
+             buffer[0] = ble_gatt_server_characteristic_ccc_get(connection_handle, handle);
+             buffer[1] = 0;
+@@ -524,6 +528,10 @@ static uint16_t trans_att_read_callback(hci_con_handle_t connection_handle, uint
+         att_value_len = 2;
+         break;
+ 
++    case ATT_CHARACTERISTIC_BLE_MIDI_VALUE_HANDLE:
++        att_value_len = 0;
++        break;
++
+     case ATT_CHARACTERISTIC_2a50_01_VALUE_HANDLE:
+         log_info("read PnP_ID\n");
+         att_value_len = sizeof(trans_PNP_ID);
+@@ -587,11 +595,15 @@ static int trans_att_write_callback(hci_con_handle_t connection_handle, uint16_t
+     case ATT_CHARACTERISTIC_ae05_01_CLIENT_CONFIGURATION_HANDLE:
+     case ATT_CHARACTERISTIC_ae3c_01_CLIENT_CONFIGURATION_HANDLE:
+     case ATT_CHARACTERISTIC_2a05_01_CLIENT_CONFIGURATION_HANDLE:
++    case ATT_CHARACTERISTIC_BLE_MIDI_CLIENT_CONFIGURATION_HANDLE:
+         trans_send_connetion_updata_deal(connection_handle);
+         log_info("\n------write ccc:%04x,%02x\n", handle, buffer[0]);
+         ble_gatt_server_characteristic_ccc_set(connection_handle, handle, buffer[0]);
+         break;
+ 
++    case ATT_CHARACTERISTIC_BLE_MIDI_VALUE_HANDLE:
++        break;
++
+     case ATT_CHARACTERISTIC_ae10_01_VALUE_HANDLE:
+         tmp16 = sizeof(trans_test_read_write_buf);
+         if ((offset >= tmp16) || (offset + buffer_size) > tmp16) {
+@@ -691,17 +703,12 @@ static int trans_make_set_adv_data(void)
+     offset += make_eir_packet_val(&buf[offset], offset, HCI_EIR_DATATYPE_FLAGS, FLAGS_GENERAL_DISCOVERABLE_MODE | FLAGS_EDR_NOT_SUPPORTED, 1);
+ #endif
+ 
+-    offset += make_eir_packet_val(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_16BIT_SERVICE_UUIDS, 0xAF30, 2);
+-
+-    char *gap_name = ble_comm_get_gap_name();
+-    u8 name_len = strlen(gap_name);
+-    u8 vaild_len = ADV_RSP_PACKET_MAX - (offset + 2);
+-    if (name_len < vaild_len) {
+-        offset += make_eir_packet_data(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_LOCAL_NAME, (void *)gap_name, name_len);
+-        adv_name_ok = 1;
+-    } else {
+-        adv_name_ok = 0;
+-    }
++    static const u8 ble_midi_uuid128[16] = {
++        0x00, 0xc7, 0xc4, 0x4e, 0xe3, 0x6c, 0x51, 0xa7,
++        0x33, 0x4b, 0xe8, 0xed, 0x5a, 0x0e, 0xb8, 0x03,
++    };
++    offset += make_eir_packet_data(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_128BIT_SERVICE_UUIDS, (void *)ble_midi_uuid128, 16);
++    adv_name_ok = 0;
+ 
+     if (offset > ADV_RSP_PACKET_MAX) {
+         puts("***trans_adv_data overflow!!!!!!\n");
+@@ -736,13 +743,8 @@ static int trans_make_set_rsp_data(void)
+ #endif
+ 
+     if (!adv_name_ok) {
+-        char *gap_name = ble_comm_get_gap_name();
+-        u8 name_len = strlen(gap_name);
+-        u8 vaild_len = ADV_RSP_PACKET_MAX - (offset + 2);
+-        if (name_len > vaild_len) {
+-            name_len = vaild_len;
+-        }
+-        offset += make_eir_packet_data(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_LOCAL_NAME, (void *)gap_name, name_len);
++        static const char choc_name[] = "ChocolateFW";
++        offset += make_eir_packet_data(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_LOCAL_NAME, (void *)choc_name, sizeof(choc_name) - 1);
+     }
+ 
+     if (offset > ADV_RSP_PACKET_MAX) {
+@@ -1051,6 +1053,21 @@ void ble_server_send_test_key_num(u8 key_num)
+     }
+ }
+ 
++int chocolate_ble_midi_send_msg(const u8 *msg, u16 len)
++{
++    if (!trans_con_handle || !msg || len == 0 || len > 16) {
++        return -1;
++    }
++    if (!ble_gatt_server_characteristic_ccc_get(trans_con_handle, ATT_CHARACTERISTIC_BLE_MIDI_CLIENT_CONFIGURATION_HANDLE)) {
++        return -1;
++    }
++    u32 ms = jiffies_msec() & 0x1FFF;
++    u8 pkt[20];
++    pkt[0] = (u8)(0x80 | ((ms >> 7) & 0x3F));
++    pkt[1] = (u8)(0x80 | (ms & 0x7F));
++    memcpy(&pkt[2], msg, len);
++    return ble_comm_att_send_data(trans_con_handle, ATT_CHARACTERISTIC_BLE_MIDI_VALUE_HANDLE, pkt, (u16)(len + 2), ATT_OP_AUTO_READ_CCC);
++}
+ 
+ #endif
+ 
+diff --git a/apps/spp_and_le/examples/trans_data/ble_trans_profile.h b/apps/spp_and_le/examples/trans_data/ble_trans_profile.h
+index 4b1a79e..3ac8ad5 100644
+--- a/apps/spp_and_le/examples/trans_data/ble_trans_profile.h
++++ b/apps/spp_and_le/examples/trans_data/ble_trans_profile.h
+@@ -182,6 +182,21 @@ static const uint8_t trans_profile_data[] = {
+     // 0x0044 CLIENT_CHARACTERISTIC_CONFIGURATION
+     0x0a, 0x00, 0x0a, 0x01, 0x85, 0x00, 0x02, 0x29, 0x00, 0x00,
+ #endif
++    //////////////////////////////////////////////////////
++    //
++    // PRIMARY_SERVICE BLE MIDI (03b80e5a-ede8-4b33-a751-6ce34ec4c700)
++    //
++    //////////////////////////////////////////////////////
++    0x18, 0x00, 0x02, 0x00, 0x90, 0x00, 0x00, 0x28,
++    0x00, 0xc7, 0xc4, 0x4e, 0xe3, 0x6c, 0x51, 0xa7, 0x33, 0x4b, 0xe8, 0xed, 0x5a, 0x0e, 0xb8, 0x03,
++    // CHARACTERISTIC BLE MIDI I/O (7772e5db-3868-4112-a1a9-f2669d106bf3) READ|WRITE_WITHOUT_RESP|NOTIFY
++    0x1b, 0x00, 0x02, 0x00, 0x91, 0x00, 0x03, 0x28, 0x16, 0x92, 0x00,
++    0xf3, 0x6b, 0x10, 0x9d, 0x66, 0xf2, 0xa9, 0xa1, 0x12, 0x41, 0x68, 0x38, 0xdb, 0xe5, 0x72, 0x77,
++    // VALUE BLE MIDI I/O (UUID128 | DYNAMIC | READ | WRITE_WITHOUT_RESP | NOTIFY)
++    0x16, 0x00, 0x16, 0x03, 0x92, 0x00,
++    0xf3, 0x6b, 0x10, 0x9d, 0x66, 0xf2, 0xa9, 0xa1, 0x12, 0x41, 0x68, 0x38, 0xdb, 0xe5, 0x72, 0x77,
++    // CLIENT_CHARACTERISTIC_CONFIGURATION
++    0x0a, 0x00, 0x0a, 0x01, 0x93, 0x00, 0x02, 0x29, 0x00, 0x00,
+     // END
+     0x00, 0x00,
+ };
+@@ -211,5 +226,8 @@ static const uint8_t trans_profile_data[] = {
+ #define ATT_CHARACTERISTIC_ae02_02_CLIENT_CONFIGURATION_HANDLE 0x0085
+ #endif
+ 
++#define ATT_CHARACTERISTIC_BLE_MIDI_VALUE_HANDLE 0x0092
++#define ATT_CHARACTERISTIC_BLE_MIDI_CLIENT_CONFIGURATION_HANDLE 0x0093
++
+ #endif
+ 
