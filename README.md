@@ -11,15 +11,25 @@ Open-source reverse engineering, Linux flashing toolchain, and custom AC636N (BR
 
 ## Repository Layout
 
+This repository is organized into two clear parts:
+
+1. **Part 1 — Reverse Engineering (`re/`, `docs/`, `tools/ghidra/`):** Step-by-step methodology, stock `FootCtrl_051` static analysis & metadata, host app RE (`SincoOTA.apk`, `M-UPGRADE.dmg`, `MidiSuite.apk`), design decisions, and conclusions.
+2. **Part 2 — Custom Firmware & Linux Toolchain (`firmware/`, `tools/jlufw/`, `tools/jl_flash/`, `scripts/`):** Standalone clean-room AC636N firmware, pure-Python `.ufw` builder, and Linux USB HID / BLE OTA flasher.
+
 ```text
 midi-revchoco/
 ├── Makefile                        # Top-level build, pack, flash, and test targets
+├── re/                             # Part 1: Reverse Engineering walkthrough & findings
+│   ├── README.md                   # Step-by-step RE process (Phase 1 -> Phase 6) & conclusions
+│   ├── decisions.md                # Why each architectural choice was made
+│   ├── firmware_analysis/          # FootCtrl_051 symbol/address map & stock_051_manifest.json
+│   └── host_apps/                  # SincoOTA.apk, M-UPGRADE.dmg, MidiSuite.apk RE notes
 ├── docs/
 │   ├── architecture.md             # System overview, 256 KiB Flash + 135 KiB SRAM map, OTA chain
 │   ├── hardware_pinout.md          # Complete AC636N/BR25 GPIO, 7-seg font, and ADC pinout
 │   ├── ufw_format.md               # .fwsc / .ufw container, JLFS, CRC16, SFC key 0x980F spec
 │   └── usb_ota_protocol.md         # USB HID OTA, BLE RCSP OTA, and SAFER+ auth protocol
-├── firmware/
+├── firmware/                       # Part 2: Rebuilt custom AC636N firmware
 │   ├── include/                    # Public firmware headers (chocolate_hw.h, chocolate_midi.h)
 │   ├── src/                        # Custom firmware sources (HW driver, USB MIDI, USB HID OTA)
 │   ├── bootloader/                 # Boot chain, OTA loaders & PB03 safe-mode rescue docs

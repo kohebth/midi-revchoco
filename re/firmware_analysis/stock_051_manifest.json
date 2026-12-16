@@ -1,0 +1,206 @@
+{
+  "source": "../FootCtrl_051.fwsc",
+  "images": [
+    {
+      "file_pos": 1044,
+      "pid": "AC636N_TRANS",
+      "flash_size": 258048,
+      "block_align": 16,
+      "files": {
+        "uboot.boot": {
+          "note": "LZ4 with 32 KiB maskROM dictionary; needs BR25 ROM dump to inflate"
+        }
+      },
+      "app": {
+        "file_pos": 5140,
+        "root_key": 38927,
+        "entry_point": 31457568,
+        "map_base": 31457280,
+        "addr_kind": "offsets are app-area relative; special areas are flash absolute",
+        "entries": [
+          {
+            "name": "app_area_head",
+            "offset": 31457568,
+            "size": 147868,
+            "attr": 131,
+            "resvd": 255,
+            "data_crc": 60655
+          },
+          {
+            "name": "app.bin",
+            "offset": 288,
+            "size": 146716,
+            "attr": 130,
+            "resvd": 255,
+            "data_crc": 28486
+          },
+          {
+            "name": "cfg_tool.bin",
+            "offset": 147004,
+            "size": 864,
+            "attr": 130,
+            "resvd": 255,
+            "data_crc": 19898
+          },
+          {
+            "name": "VM",
+            "offset": 155648,
+            "size": 94208,
+            "attr": 18,
+            "resvd": 128,
+            "data_crc": 65535
+          },
+          {
+            "name": "PRCT",
+            "offset": 0,
+            "size": 155648,
+            "attr": 146,
+            "resvd": 130,
+            "data_crc": 65535
+          },
+          {
+            "name": "BTIF",
+            "offset": 249856,
+            "size": 4096,
+            "attr": 146,
+            "resvd": 129,
+            "data_crc": 65535
+          },
+          {
+            "name": "EXIF",
+            "offset": 253952,
+            "size": 4096,
+            "attr": 146,
+            "resvd": 129,
+            "data_crc": 65535
+          }
+        ]
+      }
+    },
+    {
+      "file_pos": 335220,
+      "pid": "AC636N_TRANS",
+      "flash_size": 261888,
+      "block_align": 1,
+      "files": {
+        "uboot.boot": {
+          "note": "LZ4 with 32 KiB maskROM dictionary; needs BR25 ROM dump to inflate"
+        }
+      },
+      "app": {
+        "file_pos": 339316,
+        "root_key": 38927,
+        "entry_point": 31457568,
+        "map_base": 31457280,
+        "addr_kind": "offsets are app-area relative; special areas are flash absolute",
+        "entries": [
+          {
+            "name": "app_area_head",
+            "offset": 31457568,
+            "size": 147868,
+            "attr": 131,
+            "resvd": 255,
+            "data_crc": 49725
+          },
+          {
+            "name": "app.bin",
+            "offset": 288,
+            "size": 146716,
+            "attr": 130,
+            "resvd": 255,
+            "data_crc": 28486
+          },
+          {
+            "name": "cfg_tool.bin",
+            "offset": 147004,
+            "size": 864,
+            "attr": 130,
+            "resvd": 255,
+            "data_crc": 19898
+          },
+          {
+            "name": "VM",
+            "offset": 152576,
+            "size": 101120,
+            "attr": 18,
+            "resvd": 128,
+            "data_crc": 65535
+          },
+          {
+            "name": "PRCT",
+            "offset": 0,
+            "size": 152576,
+            "attr": 146,
+            "resvd": 130,
+            "data_crc": 65535
+          },
+          {
+            "name": "BTIF",
+            "offset": 253696,
+            "size": 4096,
+            "attr": 146,
+            "resvd": 129,
+            "data_crc": 65535
+          },
+          {
+            "name": "EXIF",
+            "offset": 257792,
+            "size": 4096,
+            "attr": 146,
+            "resvd": 129,
+            "data_crc": 65535
+          }
+        ]
+      }
+    }
+  ],
+  "loader_dirs": [
+    {
+      "file_pos": 160308,
+      "entries": [
+        {
+          "name": "edr_ota2.bin",
+          "offset": 224,
+          "size": 29498,
+          "attr": 65
+        },
+        {
+          "name": "uart_update.bin",
+          "offset": 29722,
+          "size": 12436,
+          "attr": 1
+        },
+        {
+          "name": "ble_ota.bin",
+          "offset": 42158,
+          "size": 36253,
+          "attr": 65
+        },
+        {
+          "name": "sd_update2.bin",
+          "offset": 78411,
+          "size": 15903,
+          "attr": 65
+        },
+        {
+          "name": "usb_update2.bin",
+          "offset": 94314,
+          "size": 16100,
+          "attr": 65
+        },
+        {
+          "name": "ble_app_ota.bin",
+          "offset": 110414,
+          "size": 52890,
+          "attr": 65
+        },
+        {
+          "name": "uart_user.bin",
+          "offset": 163304,
+          "size": 11371,
+          "attr": 65
+        }
+      ]
+    }
+  ]
+}
