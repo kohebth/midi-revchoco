@@ -35,7 +35,8 @@ midi-revchoco/
 │   ├── bootloader/                 # Boot chain, OTA loaders & PB03 safe-mode rescue docs
 │   └── sdk_patches/                # Minimal unified patch against Jieli fw-AC63_BT_SDK (BR25)
 ├── scripts/
-│   ├── setup_sdk.sh                # Clone/patch fw-AC63_BT_SDK @ fdc018de
+│   ├── setup_sdk.sh                # Auto-fetch & patch fw-AC63_BT_SDK + Linux pi32v2 toolchain
+│   ├── setup_re_tools.sh           # Optional: auto-fetch JDK 21, Ghidra 11.2.1, ghidra-jieli, jielie
 │   └── build_firmware.sh           # Compile sdk.elf -> extract app.bin -> pack standalone .ufw
 └── tools/
     ├── jlufw/                      # Standalone .ufw builder, parser, CRC verifier + unit tests
@@ -53,9 +54,9 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 ### 2. Set up the Jieli BR25 SDK & Linux `pi32v2` toolchain
 ```bash
-./scripts/setup_sdk.sh
+make setup
 ```
-Then install the Linux `pi32v2` clang toolchain (e.g. from `jieli-linux-toolchains`) into `third_party/jieli_toolchain/` or pass `TOOL_DIR=/path/to/pi32v2/bin`.
+This automatically clones `fw-AC63_BT_SDK @ fdc018de`, applies `firmware/sdk_patches/ac63_bt_sdk_br25.patch`, and downloads the Linux `pi32v2` clang toolchain into `third_party/`. (Optional: run `make setup-re` if you also want JDK 21, Ghidra 11.2.1, `ghidra-jieli`, `jielie`, and `jl-uboot-tool` installed into `third_party/`.)
 
 ### 3. Build, verify, and flash over USB HID
 `make build` compiles `sdk.elf`, extracts `app.bin`, packs a standalone `build/ChocolateFW.ufw` directly from `fw-AC63_BT_SDK` (`uboot.boot`, `cfg_tool.bin`, `ota.bin`), and verifies all 20 CRCs:

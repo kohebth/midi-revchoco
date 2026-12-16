@@ -3,11 +3,12 @@ BUILD_DIR  := $(ROOT_DIR)/build
 OUT_UFW    := $(BUILD_DIR)/ChocolateFW.ufw
 BLE_MAC    ?=
 
-.PHONY: help setup build flash ble-flash probe test clean
+.PHONY: help setup setup-re build flash ble-flash probe test clean
 
 help:
 	@echo "midi-revchoco targets:"
-	@echo "  make setup                        Clone/patch fw-AC63_BT_SDK into third_party/"
+	@echo "  make setup                                Clone/patch fw-AC63_BT_SDK + fetch pi32v2 toolchain"
+	@echo "  make setup-re                             Fetch optional Ghidra/JDK/ghidra-jieli RE tools"
 	@echo "  make build                        Compile custom firmware, pack & verify $(OUT_UFW)"
 	@echo "  make flash [FW=...]               Flash firmware via USB HID OTA (4d4a:4155)"
 	@echo "  make ble-flash BLE_MAC=AA:BB:CC:DD:EE:FF  Flash via BLE RCSP OTA (initial migration or recovery)"
@@ -17,6 +18,9 @@ help:
 
 setup:
 	@$(ROOT_DIR)/scripts/setup_sdk.sh
+
+setup-re:
+	@$(ROOT_DIR)/scripts/setup_re_tools.sh
 
 build:
 	@$(ROOT_DIR)/scripts/build_firmware.sh
