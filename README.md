@@ -80,4 +80,4 @@ amidi -p hw:1,0,0 -d
 ```
 
 ## Reverse-Engineering Provenance
-The hardware pinout, 7-segment font tables, `.ufw`/`.fwsc` container format, and USB/BLE OTA protocols documented under `docs/` were recovered by analyzing stock firmware (`FootCtrl_051`) and official host tools (`SincoOTA.apk`, `M-UPGRADE.dmg`). Proprietary vendor binaries are not included in this repository and are not required to build or flash `midi-revchoco`.
+The hardware pinout, 7-segment font tables, `.ufw`/`.fwsc` container format, and USB/BLE OTA protocols documented under `re/` and `docs/` were recovered by analyzing stock firmware (`re/firmware_analysis/FootCtrl_051.fwsc`) and official host tools (`re/host_apps/SincoOTA.apk`, `re/host_apps/M-UPGRADE.dmg`, and `MidiSuite.apk`). None of these vendor files are required to build or flash `midi-revchoco`; `FootCtrl_051.fwsc`, `SincoOTA.apk`, and `M-UPGRADE.dmg` are archived under `re/` for reproducibility and factory-restore reference.

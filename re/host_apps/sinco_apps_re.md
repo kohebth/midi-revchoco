@@ -1,6 +1,6 @@
 # Host Application Reverse-Engineering Notes
 
-Summary of findings recovered from official vendor host software (`SincoOTA.apk`, `M-UPGRADE.dmg`, and `MidiSuite.apk`). None of these proprietary apps are redistributed in this repository; this file documents the protocol facts derived from them.
+Summary of findings recovered from official vendor host software (`SincoOTA.apk`, `M-UPGRADE.dmg`, and `MidiSuite.apk`). `SincoOTA.apk` and `M-UPGRADE.dmg` are archived in `re/host_apps/` for reproducibility (`MidiSuite.apk` is omitted due to size).
 
 ## 1. `SincoOTA.apk` (Android BLE OTA Updater)
 - **`.fwsc` unpacking (`Tools.unpackFWSCFile` in `classes2.dex`):**

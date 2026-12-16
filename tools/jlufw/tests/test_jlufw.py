@@ -16,12 +16,16 @@ def _find_stock_fwsc() -> Path:
     if env:
         return Path(env)
     here = Path(__file__).resolve()
-    for idx in (3, 4):
-        if idx < len(here.parents):
-            cand = here.parents[idx] / "FootCtrl_051.fwsc"
-            if cand.exists():
-                return cand
-    return here.parents[3] / "FootCtrl_051.fwsc"
+    candidates = [
+        here.parents[3] / "re" / "firmware_analysis" / "FootCtrl_051.fwsc",
+        here.parents[3] / "FootCtrl_051.fwsc",
+    ]
+    if len(here.parents) > 4:
+        candidates.append(here.parents[4] / "FootCtrl_051.fwsc")
+    for cand in candidates:
+        if cand.exists():
+            return cand
+    return candidates[0]
 
 
 STOCK = _find_stock_fwsc()

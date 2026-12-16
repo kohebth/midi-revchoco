@@ -4,6 +4,7 @@ work/
 third_party/
 *.ufw
 *.fwsc
+!re/firmware_analysis/FootCtrl_051.fwsc
 *.elf
 *.bin
 *.o
